@@ -42,8 +42,7 @@
   const isim = P.ad || "Portfolyo";
   document.title = isim + " — " + (P.unvan || "Portfolyo");
   $("#topLogo").textContent = isim;
-  $("#topCoord").textContent = (P.konum || "") + (P.konum && /konya/i.test(P.konum) ? " · 37.87°N 32.48°E" : "");
-  $("#heroTag").textContent = P.girisEtiketi || P.konum || "";
+  $("#heroTag").textContent = P.girisEtiketi || "";
   const alt = P.girisAltBaslik || "";
   $("#heroSub").innerHTML = alt ? `<span>${(Array.isArray(alt) ? alt : [alt]).map(esc).join("<br>")}</span>` : "";
   // Giriş başlığı: data'da "girisBasligi" varsa onu kullan, yoksa varsayılan
@@ -70,7 +69,7 @@
   if (P.cvDosyasi) links.unshift({ ad: "CV'yi indir ↓", url: P.cvDosyasi, indir: true });
   $("#contactLinks").innerHTML = links.map((l) =>
     `<a class="pill" href="${esc(l.url)}" ${l.indir ? "download" : 'target="_blank" rel="noopener"'}>${esc(l.ad)} <span>↗</span></a>`).join("");
-  $("#footer").innerHTML = `<span>© ${new Date().getFullYear()} ${esc(isim)}</span><span>${esc(P.konum || "")}</span><a href="#ust">Başa dön ↑</a>`;
+  $("#footer").innerHTML = `<span>© ${new Date().getFullYear()} ${esc(isim)}</span><a href="#ust">Başa dön ↑</a>`;
 
   /* ---- Proje listesi ---- */
   const list = $("#projectList");
