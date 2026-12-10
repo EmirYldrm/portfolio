@@ -43,7 +43,8 @@
   document.title = isim + " — " + (P.unvan || "Portfolyo");
   $("#topLogo").textContent = isim;
   $("#topCoord").textContent = (P.konum || "") + (P.konum && /konya/i.test(P.konum) ? " · 37.87°N 32.48°E" : "");
-  $("#heroTag").textContent = P.unvan || "";
+  $("#heroTag").textContent = P.girisEtiketi || P.konum || "";
+  $("#heroSub").textContent = P.girisAltBaslik || "";
   // Giriş başlığı: data'da "girisBasligi" varsa onu kullan, yoksa varsayılan
   const baslik = P.girisBasligi || ["Fikirden", "çalışan", "makineye"];
   $("#heroTitle").innerHTML = (Array.isArray(baslik) ? baslik : [baslik]).map(esc).join("<br>");

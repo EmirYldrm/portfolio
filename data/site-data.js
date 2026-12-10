@@ -9,13 +9,15 @@ window.SITE = {
   /* ---------------- KİŞİSEL BİLGİLER ---------------- */
   profil: {
     ad: "Emir Yıldırım",
-    unvan: "Bilgisayar Mühendisliği Öğrencisi · Konya Teknik Üniversitesi",
-    // Giriş ekranındaki büyük başlık (her öğe bir satır)
-    girisBasligi: ["Bilgisayar", "mühendisliği,", "sahada."],
+    unvan: "Bilgisayar Mühendisi | Robotik, Endüstriyel Otomasyon & Gömülü Sistemler",
+    // Giriş ekranı: üstteki küçük etiket, büyük başlık (her öğe bir satır) ve hemen altındaki alt başlık
+    girisEtiketi: "Akil Endüstri · Kurucu Ortak",
+    girisBasligi: ["Bilgisayar", "mühendisi"],
+    girisAltBaslik: "Robotik, Endüstriyel Otomasyon & Gömülü Sistemler",
     kisaTanitim:
-      "Bilgisayar mühendisliği öğrencisiyim. Endüstriyel makinelerin yazılım, PLC, otomasyon ve elektrik panosu tarafını tasarlıyor, montajını ve devreye alınmasını yapıyorum.",
+      "Endüstriyel makinelerin yazılım, PLC, otomasyon ve elektrik panosu tarafını tasarlıyor, montajını ve devreye alınmasını yapıyorum.",
     hakkimda: [
-      "Konya Teknik Üniversitesi'nde Bilgisayar Mühendisliği öğrencisiyim. 2023'ten beri kurucu ortağı olduğum Akil Endüstri'de yazılım bölümünü yönetiyor, makinelerimizin elektronik ve yazılım tarafını geliştiriyorum.",
+      "Konya Teknik Üniversitesi Bilgisayar Mühendisliği mezunuyum. 2023'ten beri kurucu ortağı olduğum Akil Endüstri'de yazılım bölümünü yönetiyor, makinelerimizin elektronik ve yazılım tarafını geliştiriyorum.",
       "Lisedeyken ses ile kontrol edilen bir protez kol geliştirdik ve 15 Temmuz Gazisi Üzeyir Civan'a teslim ettik. Bugün TÜBİTAK 1507 kapsamında adaptif dikiş takibi yapan, kapalı çevrim kontrollü bir kaynak robotu üzerinde çalışıyorum.",
       "Mühendisliğin dışında okçuluk, tambur ve astronomi ile ilgileniyorum."
     ],
@@ -72,8 +74,8 @@ window.SITE = {
       aciklama: "Yazılım Mimarisi biriminde stajımı gerçekleştirdim."
     },
     {
-      tarih: "2020 — Devam",
-      baslik: "Bilgisayar Mühendisliği — Öğrenci",
+      tarih: "2020 — 2026",
+      baslik: "Bilgisayar Mühendisliği — Mezun",
       kurum: "Konya Teknik Üniversitesi",
       tur: "egitim",
       aciklama: "Genel ortalama 3,23 / 4,00. Yüksek Onur Belgesi (2020–2021 Güz), Onur Belgesi (2020–2021 Bahar, 2021–2022 Güz)."
