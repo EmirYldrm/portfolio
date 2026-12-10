@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Portfolyo</title>
-  <meta name="description" content="Makine tasarımı ve otomasyon projeleri portfolyosu." />
+  <meta name="description" content="Makine, robotik ve otomasyon projeleri portfolyosu." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
     {
@@ -19,97 +19,83 @@
   </script>
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
+  <!-- YÜKLEME EKRANI -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <p class="loader__msg mono">Sistemler hazırlanıyor</p>
+    <div class="loader__foot">
+      <span class="loader__pct" id="loaderPct">000</span><span class="mono">%</span>
+    </div>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+  </div>
 
-  <!-- ÜST MENÜ -->
-  <header class="nav" id="nav">
-    <a href="#ust" class="nav__logo" id="navLogo"></a>
-    <nav class="nav__links" id="navLinks">
-      <a href="#projeler">Projeler</a>
-      <a href="#atolye">3D Atölye</a>
-      <a href="#yolculuk">Yolculuk</a>
-      <a href="#yetenekler">Yetenekler</a>
-      <a href="#iletisim" class="nav__cta">İletişim</a>
-    </nav>
-    <button class="nav__burger" id="navBurger" aria-label="Menüyü aç"><span></span><span></span></button>
+  <!-- EKRAN ÇERÇEVESİ (HUD) -->
+  <div class="hud" aria-hidden="true">
+    <i class="hud__c hud__c--tl"></i><i class="hud__c hud__c--tr"></i>
+    <i class="hud__c hud__c--bl"></i><i class="hud__c hud__c--br"></i>
+    <div class="hud__status mono"><span id="hudStatus">SİSTEM AKTİF</span><b class="hud__blocks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></b></div>
+    <div class="hud__ruler" id="hudRuler"><span class="hud__ruler-mark" id="hudRulerMark"></span></div>
+  </div>
+
+  <!-- ÜST BAR -->
+  <header class="top">
+    <a href="#ust" class="top__logo" id="topLogo"></a>
+    <div class="top__right">
+      <span class="top__coord mono" id="topCoord"></span>
+      <a href="#iletisim" class="pill">İletişim</a>
+    </div>
   </header>
 
-  <main id="ust">
-    <!-- GİRİŞ -->
-    <section class="hero">
-      <div class="hero__grid" aria-hidden="true"></div>
-      <svg class="hero__gears" viewBox="0 0 600 600" aria-hidden="true">
-        <g class="gear gear--a" transform="translate(360 250)"><use href="#gearShape" /></g>
-        <g class="gear gear--b" transform="translate(190 420) scale(.62)"><use href="#gearShape" /></g>
-        <g class="gear gear--c" transform="translate(500 470) scale(.42)"><use href="#gearShape" /></g>
-      </svg>
-      <div class="hero__content container">
-        <p class="eyebrow mono" id="heroEyebrow"></p>
-        <h1 class="hero__title" id="heroTitle"></h1>
-        <p class="hero__lead" id="heroLead"></p>
-        <div class="hero__actions">
-          <a href="#projeler" class="btn btn--primary">Projeleri gör</a>
-          <button class="btn btn--ghost" id="heroTourBtn" type="button">
-            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 2 3 7v10l9 5 9-5V7l-9-5Zm0 0v20M3 7l9 5 9-5"/></svg>
-            3D atölyeyi gez
-          </button>
+  <main>
+    <!-- GİRİŞ: DÜNYA + YÖRÜNGEDEKİ PROJELER -->
+    <section class="hero" id="ust" data-nav="Yörünge">
+      <canvas id="globe" class="hero__canvas"></canvas>
+      <div class="hero__fallback" id="globeFallback" hidden></div>
+      <div class="hero__inner">
+        <p class="hero__tag mono" id="heroTag"></p>
+        <h1 class="hero__title chrome" id="heroTitle"></h1>
+        <div class="hero__side">
+          <h2 class="hero__lead-title">Projelerim yörüngede.</h2>
+          <p class="hero__lead" id="heroLead"></p>
+          <p class="hero__hint mono"><span class="hint-icon">⟲</span> Sürükle · bir karta tıkla</p>
         </div>
-        <dl class="stats" id="stats"></dl>
       </div>
-      <a href="#projeler" class="hero__scroll mono" aria-label="Aşağı kaydır">KAYDIR <span></span></a>
+      <div class="orbit-tip" id="orbitTip" hidden>
+        <span class="mono" id="orbitTipMeta"></span>
+        <strong id="orbitTipTitle"></strong>
+      </div>
     </section>
 
     <!-- PROJELER -->
-    <section class="section" id="projeler">
-      <div class="container">
-        <div class="section__head">
-          <p class="eyebrow mono">01 — Projeler</p>
-          <h2>Tasarladığım ve ürettiğim makineler</h2>
+    <section class="section" id="projeler" data-nav="Projeler">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="sec-head__idx mono">01 / Projeler</p>
+          <h2 class="sec-head__title chrome">Ürettiğim<br />makineler</h2>
+          <p class="sec-head__sub">Kaynak robotlarından medikal cihazlara; tasarım, elektronik ve yazılımıyla sahada çalışan sistemler.</p>
         </div>
-        <div class="filters" id="filters" role="tablist"></div>
-        <div class="projects" id="projectGrid"></div>
+        <div class="filters" id="filters"></div>
+        <ol class="plist" id="projectList"></ol>
+      </div>
+      <div class="preview" id="preview" aria-hidden="true"></div>
+    </section>
+
+    <!-- RAKAMLAR -->
+    <section class="section" id="rakamlar" data-nav="Rakamlar">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="sec-head__idx mono">02 / Rakamlar</p>
+          <h2 class="sec-head__title chrome">Yolculuk,<br />sayılarla</h2>
+        </div>
+        <div class="numbers" id="numbers"></div>
       </div>
     </section>
 
-    <!-- 3D ATÖLYE -->
-    <section class="section section--dark" id="atolye">
-      <div class="container">
-        <div class="section__head">
-          <p class="eyebrow mono">02 — 3D Atölye</p>
-          <h2>Projeler arasında üç boyutlu gezin</h2>
-          <p class="section__sub">Sürükleyerek etrafa bak, tekerlekle yaklaş, sergilere tıklayarak detaylarını aç.</p>
-        </div>
-        <div class="showroom" id="showroom">
-          <canvas id="showroomCanvas"></canvas>
-          <div class="showroom__start" id="showroomStart">
-            <button class="btn btn--primary btn--lg" id="showroomStartBtn" type="button">Atölyeye gir</button>
-            <p class="mono">WebGL · fare / dokunmatik</p>
-          </div>
-          <div class="showroom__hud" id="showroomHud" hidden>
-            <div class="hud__info" id="hudInfo">
-              <span class="mono hud__index" id="hudIndex"></span>
-              <strong id="hudTitle"></strong>
-              <span id="hudMeta"></span>
-            </div>
-            <div class="hud__controls">
-              <button class="hud__btn" id="hudPrev" aria-label="Önceki sergi">←</button>
-              <button class="hud__btn hud__btn--wide" id="hudOpen">Detay</button>
-              <button class="hud__btn" id="hudNext" aria-label="Sonraki sergi">→</button>
-              <button class="hud__btn" id="hudOverview" aria-label="Genel görünüm" title="Genel görünüm">⌂</button>
-              <button class="hud__btn" id="hudFull" aria-label="Tam ekran" title="Tam ekran">⛶</button>
-            </div>
-          </div>
-          <div class="showroom__loading mono" id="showroomLoading" hidden>Atölye hazırlanıyor…</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ZAMAN ÇİZELGESİ -->
-    <section class="section" id="yolculuk">
-      <div class="container container--narrow">
-        <div class="section__head">
-          <p class="eyebrow mono">03 — Yolculuk</p>
-          <h2>Eğitim ve deneyim</h2>
+    <!-- YOLCULUK -->
+    <section class="section" id="yolculuk" data-nav="Yolculuk">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="sec-head__idx mono">03 / Yolculuk</p>
+          <h2 class="sec-head__title chrome">Eğitim ve<br />deneyim</h2>
         </div>
         <div class="about" id="about"></div>
         <ol class="timeline" id="timeline"></ol>
@@ -117,30 +103,32 @@
     </section>
 
     <!-- YETENEKLER -->
-    <section class="section" id="yetenekler">
-      <div class="container">
-        <div class="section__head">
-          <p class="eyebrow mono">04 — Yetenekler</p>
-          <h2>Kullandığım araçlar</h2>
+    <section class="section" id="yetenekler" data-nav="Yetenekler">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="sec-head__idx mono">04 / Yetenekler</p>
+          <h2 class="sec-head__title chrome">Araç<br />kutusu</h2>
         </div>
         <div class="skills" id="skills"></div>
       </div>
     </section>
 
     <!-- İLETİŞİM -->
-    <section class="section contact" id="iletisim">
-      <div class="container">
-        <p class="eyebrow mono">05 — İletişim</p>
-        <h2 class="contact__title">Birlikte bir şey<br />üretelim.</h2>
+    <section class="section contact" id="iletisim" data-nav="İletişim">
+      <div class="wrap">
+        <p class="sec-head__idx mono">05 / İletişim</p>
+        <h2 class="contact__title chrome">Bir sonraki<br />makineyi<br />birlikte yapalım.</h2>
         <a class="contact__mail" id="contactMail"></a>
         <div class="contact__links" id="contactLinks"></div>
       </div>
+      <footer class="footer wrap mono" id="footer"></footer>
     </section>
   </main>
 
-  <footer class="footer container mono" id="footer"></footer>
+  <!-- ALT MENÜ -->
+  <nav class="dock" id="dock" aria-label="Bölümler"></nav>
 
-  <!-- PROJE DETAY PENCERESİ -->
+  <!-- PROJE DETAY -->
   <div class="modal" id="modal" aria-hidden="true">
     <div class="modal__backdrop" data-close></div>
     <article class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -158,20 +146,8 @@
     <p class="lightbox__count mono" id="lightboxCount"></p>
   </div>
 
-  <!-- Dişli şekli (SVG) -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <g id="gearShape">
-        <path id="gearPath" fill="none" stroke="currentColor" stroke-width="1.2" />
-        <circle r="92" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 6" />
-        <circle r="38" fill="none" stroke="currentColor" stroke-width="1.2" />
-        <path stroke="currentColor" stroke-width=".8" d="M-160 0H160M0 -160V160" stroke-dasharray="10 4 2 4" />
-      </g>
-    </defs>
-  </svg>
-
   <script>
-    // data/site-data.js içinde yazım hatası olursa sayfanın üstünde göster
+    // data/ klasöründeki bir dosyada yazım hatası olursa sayfanın üstünde göster
     window.addEventListener("error", function (e) {
       if (!e.filename || !/data\/[^/]+\.js/.test(e.filename)) return;
       var d = document.createElement("div");
@@ -185,6 +161,6 @@
   <script src="data/site-data.js"></script>
   <script src="data/medya.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/showroom.js"></script>
+  <script src="js/globe.js"></script>
 </body>
 </html>

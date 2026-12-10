@@ -5,8 +5,11 @@
   const MEDYA = window.MEDYA || {};
   const P = S.profil || {};
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const url = (p) => (/^https?:/.test(p) ? p : encodeURI(p));
+  const pad = (n) => String(n).padStart(2, "0");
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   const DURUM = { tamamlandi: "Tamamlandı", devam: "Devam ediyor", yakinda: "Yakında" };
   const TUR = { egitim: "Eğitim", is: "Deneyim", odul: "Ödül", proje: "Proje" };
@@ -28,39 +31,33 @@
       youtube,
       kapakYT: !m.kapak && !gorseller[0] && !!youtube[0],
       linkler: p.linkler || [],
+      teknolojiler: p.teknolojiler || [],
+      ozellikler: p.ozellikler || [],
       aciklama: Array.isArray(p.aciklama) ? p.aciklama : p.aciklama ? [p.aciklama] : [],
     };
   });
   window.PORTFOLIO_PROJECTS = projects;
 
-  /* ---- Dişli SVG yolu ---- */
-  (function buildGear() {
-    const el = $("#gearPath");
-    if (!el) return;
-    const teeth = 18, ro = 150, ri = 128, d = [];
-    for (let i = 0; i < teeth; i++) {
-      const a = (i / teeth) * Math.PI * 2, s = (Math.PI * 2) / teeth;
-      const pts = [[a, ri], [a + s * 0.12, ro], [a + s * 0.42, ro], [a + s * 0.54, ri]];
-      pts.forEach(([ang, r], k) => d.push((i === 0 && k === 0 ? "M" : "L") + (Math.cos(ang) * r).toFixed(1) + " " + (Math.sin(ang) * r).toFixed(1)));
-    }
-    el.setAttribute("d", d.join(" ") + " Z");
-  })();
-
   /* ---- Genel bilgiler ---- */
   const isim = P.ad || "Portfolyo";
-  const parca = isim.trim().split(/\s+/);
-  const bas = parca.map((x) => x[0]).join("").slice(0, 2).toLocaleUpperCase("tr");
   document.title = isim + " — " + (P.unvan || "Portfolyo");
-  $("#navLogo").innerHTML = `<i>${esc(bas)}</i>${esc(isim)}`;
-  $("#heroEyebrow").textContent = [P.unvan, P.konum].filter(Boolean).join(" · ");
-  $("#heroTitle").innerHTML = parca.length > 1
-    ? esc(parca.slice(0, -1).join(" ")) + "<br><em>" + esc(parca.at(-1)) + "</em>"
-    : esc(isim);
+  $("#topLogo").textContent = isim;
+  $("#topCoord").textContent = (P.konum || "") + (P.konum && /konya/i.test(P.konum) ? " · 37.87°N 32.48°E" : "");
+  $("#heroTag").textContent = P.unvan || "";
+  // Giriş başlığı: data'da "girisBasligi" varsa onu kullan, yoksa varsayılan
+  const baslik = P.girisBasligi || ["Fikirden", "çalışan", "makineye"];
+  $("#heroTitle").innerHTML = (Array.isArray(baslik) ? baslik : [baslik]).map(esc).join("<br>");
   $("#heroLead").textContent = P.kisaTanitim || "";
 
-  $("#stats").innerHTML = (S.istatistikler || []).map((s) => {
-    const v = s.deger === "auto" ? projects.length : s.deger;
-    return `<div><dt>${esc(v)}</dt><dd>${esc(s.etiket)}</dd></div>`;
+  /* ---- Rakamlar ---- */
+  $("#numbers").innerHTML = (S.istatistikler || []).map((s) => {
+    const raw = s.deger === "auto" ? String(projects.length) : String(s.deger);
+    const m = raw.match(/^(\d+)(.*)$/);
+    const val = m ? m[1] : raw, suf = m ? m[2] : "";
+    return `<div class="num reveal">
+      <div class="num__val" data-count="${m ? esc(val) : ""}">${esc(m ? "0" : val)}${suf ? `<sup>${esc(suf)}</sup>` : ""}</div>
+      <div class="num__label">${esc(s.etiket)}${s.aciklama ? `<small>${esc(s.aciklama)}</small>` : ""}</div>
+    </div>`;
   }).join("");
 
   $("#about").innerHTML = (P.hakkimda || []).map((t) => `<p>${esc(t)}</p>`).join("");
@@ -70,54 +67,54 @@
   if (P.telefon) links.push({ ad: P.telefon, url: "tel:" + P.telefon.replace(/\s/g, "") });
   if (P.cvDosyasi) links.unshift({ ad: "CV'yi indir ↓", url: P.cvDosyasi, indir: true });
   $("#contactLinks").innerHTML = links.map((l) =>
-    `<a class="btn btn--ghost" href="${esc(l.url)}" ${l.indir ? "download" : 'target="_blank" rel="noopener"'}>${esc(l.ad)}</a>`).join("");
-  $("#footer").innerHTML = `<span>© ${new Date().getFullYear()} ${esc(isim)}</span><a href="#ust">Başa dön ↑</a>`;
+    `<a class="pill" href="${esc(l.url)}" ${l.indir ? "download" : 'target="_blank" rel="noopener"'}>${esc(l.ad)} <span>↗</span></a>`).join("");
+  $("#footer").innerHTML = `<span>© ${new Date().getFullYear()} ${esc(isim)}</span><span>${esc(P.konum || "")}</span><a href="#ust">Başa dön ↑</a>`;
 
-  /* ---- Proje kartları ---- */
-  const placeholder = (label) => `
-    <div class="placeholder"><svg viewBox="-160 -160 320 320"><use href="#gearShape"/></svg>
-    <span class="mono">${esc(label || "Görsel yakında")}</span></div>`;
-
-  function cardMedia(p) {
-    if (p.kapak) {
-      const vid = p.videolar[0] ? `<video muted loop playsinline preload="none" data-src="${url(p.videolar[0])}"></video>` : "";
-      return `<img src="${url(p.kapak)}" alt="${esc(p.baslik)}" loading="lazy">${vid}`;
-    }
-    if (p.videolar[0]) return `<video muted loop playsinline autoplay preload="metadata" src="${url(p.videolar[0])}#t=0.5" class="is-ready" style="opacity:1"></video>`;
-    return placeholder(p.durum === "yakinda" ? "Yakında" : "Görsel yok");
-  }
-
-  const grid = $("#projectGrid");
-  grid.innerHTML = projects.map((p) => `
-    <article class="card ${p.oneCikan ? "is-featured" : ""}" data-id="${esc(p.id)}" data-cat="${esc(p.kategori)}" tabindex="0" role="button" aria-label="${esc(p.baslik)} detayını aç">
-      <div class="card__media">
-        <div class="card__badges">
-          <span class="badge badge--${esc(p.durum)}">${esc(DURUM[p.durum] || p.durum || "")}</span>
-          ${p.videolar.length + p.youtube.length ? `<span class="badge badge--plain">▶ ${p.videolar.length + p.youtube.length} video</span>` : ""}
-        </div>
-        ${cardMedia(p)}
+  /* ---- Proje listesi ---- */
+  const list = $("#projectList");
+  list.innerHTML = projects.map((p, i) => `
+    <li class="prow reveal" data-id="${esc(p.id)}" data-cat="${esc(p.kategori)}" tabindex="0" role="button" aria-label="${esc(p.baslik)} detayını aç">
+      <span class="prow__num">${pad(i + 1)}</span>
+      <div>
+        <h3 class="prow__title">${esc(p.baslik)}</h3>
+        <p class="prow__sum">${esc(p.ozet)}</p>
       </div>
-      <div class="card__body">
-        <div class="card__meta mono"><span>${esc(String(p.index + 1).padStart(2, "0"))}</span><span>${esc(p.kategori)}</span><span>${esc(p.yil)}</span></div>
-        <h3 class="card__title">${esc(p.baslik)}</h3>
-        <p class="card__summary">${esc(p.ozet)}</p>
-        <div class="card__foot"><span class="mono">${esc((p.teknolojiler || []).slice(0, 3).join(" · "))}</span><span class="card__arrow">→</span></div>
+      <div class="prow__tags">${p.teknolojiler.slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+      <div class="prow__meta">
+        <span class="status status--${esc(p.durum)}">${esc(DURUM[p.durum] || "")}</span>
+        <span class="mono">${esc(p.kategori)} · ${esc(p.yil)}</span>
       </div>
-    </article>`).join("") || `<p class="pd__empty">Henüz proje eklenmedi.</p>`;
+      <span class="prow__go">→</span>
+      ${p.kapak ? `<div class="prow__thumb"><img src="${url(p.kapak)}" alt="" loading="lazy"></div>` : ""}
+    </li>`).join("") || `<p class="pd__empty">Henüz proje eklenmedi.</p>`;
 
-  grid.addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) openProject(c.dataset.id); });
-  grid.addEventListener("keydown", (e) => { if (e.key === "Enter") { const c = e.target.closest(".card"); if (c) openProject(c.dataset.id); } });
+  list.addEventListener("click", (e) => { const r = e.target.closest(".prow"); if (r) openProject(r.dataset.id); });
+  list.addEventListener("keydown", (e) => { if (e.key === "Enter") { const r = e.target.closest(".prow"); if (r) openProject(r.dataset.id); } });
 
-  // Üzerine gelince video önizleme
-  grid.querySelectorAll(".card").forEach((card) => {
-    const v = card.querySelector("video[data-src]");
-    if (!v) return;
-    card.addEventListener("mouseenter", () => {
-      if (!v.src) { v.src = v.dataset.src; v.addEventListener("canplay", () => v.classList.add("is-ready"), { once: true }); }
-      v.play().catch(() => {});
+  // İmleci takip eden önizleme (masaüstü)
+  const preview = $("#preview");
+  if (finePointer) {
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, activeId = null;
+    const loop = () => { x += (tx - x) * 0.16; y += (ty - y) * 0.16; preview.style.left = x + "px"; preview.style.top = y + "px"; raf = requestAnimationFrame(loop); };
+    list.addEventListener("pointermove", (e) => {
+      tx = e.clientX + 200; ty = e.clientY;
+      if (tx + 180 > innerWidth) tx = e.clientX - 200;
+      const r = e.target.closest(".prow");
+      const id = r && r.dataset.id;
+      if (id !== activeId) {
+        activeId = id;
+        const p = projects.find((q) => q.id === id);
+        if (p && (p.kapak || p.videolar[0])) {
+          preview.innerHTML = p.videolar[0]
+            ? `<video src="${url(p.videolar[0])}" muted loop playsinline autoplay ${p.kapak ? `poster="${url(p.kapak)}"` : ""}></video>`
+            : `<img src="${url(p.kapak)}" alt="">`;
+          preview.classList.add("is-on");
+        } else preview.classList.remove("is-on");
+      }
+      if (!raf) { x = tx; y = ty; loop(); }
     });
-    card.addEventListener("mouseleave", () => v.pause());
-  });
+    list.addEventListener("pointerleave", () => { activeId = null; preview.classList.remove("is-on"); cancelAnimationFrame(raf); raf = 0; setTimeout(() => { if (!activeId) preview.innerHTML = ""; }, 300); });
+  }
 
   /* ---- Filtreler ---- */
   const cats = [...new Set(projects.map((p) => p.kategori).filter(Boolean))];
@@ -130,112 +127,129 @@
     filters.addEventListener("click", (e) => {
       const b = e.target.closest(".filter"); if (!b) return;
       filters.querySelectorAll(".filter").forEach((x) => x.classList.toggle("is-active", x === b));
-      grid.querySelectorAll(".card").forEach((c) => c.classList.toggle("is-hidden", b.dataset.f !== "*" && c.dataset.cat !== b.dataset.f));
+      let k = 0;
+      $$(".prow", list).forEach((r) => {
+        const hide = b.dataset.f !== "*" && r.dataset.cat !== b.dataset.f;
+        r.classList.toggle("is-hidden", hide);
+        if (!hide) r.querySelector(".prow__num").textContent = pad(++k);
+      });
     });
   }
 
   /* ---- Zaman çizelgesi ---- */
-  const tl = $("#timeline");
-  tl.innerHTML = `<div class="timeline__progress" id="tlProgress"></div>` + (S.zamanCizelgesi || []).map((t) => `
+  $("#timeline").innerHTML = (S.zamanCizelgesi || []).map((t) => `
     <li class="tl">
       <div class="tl__date mono">${esc(t.tarih)}</div>
-      <span class="tl__dot"></span>
-      <div class="tl__content">
-        <span class="tl__type mono" data-t="${esc(t.tur)}">${esc(TUR[t.tur] || t.tur || "")}</span>
+      <div>
+        <span class="tl__type mono" data-t="${esc(t.tur)}">● ${esc(TUR[t.tur] || t.tur || "")}</span>
         <h3>${esc(t.baslik)}</h3>
         ${t.kurum ? `<p class="tl__org">${t.link ? `<a href="${esc(t.link)}" target="_blank" rel="noopener">${esc(t.kurum)} ↗</a>` : esc(t.kurum)}</p>` : ""}
-        ${t.aciklama ? `<p class="tl__desc">${esc(t.aciklama)}</p>` : ""}
       </div>
+      ${t.aciklama ? `<p class="tl__desc">${esc(t.aciklama)}</p>` : "<span></span>"}
     </li>`).join("");
 
   /* ---- Yetenekler ---- */
   $("#skills").innerHTML = (S.yetenekler || []).map((g, i) => `
-    <div class="skill reveal"><h3>${esc(g.grup)}<span class="mono">${String(i + 1).padStart(2, "0")}</span></h3>
-    <ul>${g.liste.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+    <div class="skill reveal">
+      <span class="skill__num">${pad(i + 1)}</span>
+      <h3>${esc(g.grup)}</h3>
+      <div class="skill__list">${g.liste.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</div>
+    </div>`).join("");
 
-  document.querySelectorAll(".section__head, .about, .contact__title").forEach((el) => el.classList.add("reveal"));
+  $$(".sec-head, .about, .contact__title").forEach((el) => el.classList.add("reveal"));
 
-  /* ---- Görünür olunca animasyon ---- */
+  /* ---- Görünür olunca animasyon + sayaç ---- */
+  const countUp = (el) => {
+    const end = +el.dataset.count; if (!end) return;
+    const sup = el.querySelector("sup"); const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 1400), v = Math.round(end * (1 - Math.pow(1 - k, 3)));
+      el.firstChild.nodeValue = v;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    if (sup) el.firstChild.nodeValue = "0";
+    requestAnimationFrame(step);
+  };
   const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-    if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+    if (!en.isIntersecting) return;
+    en.target.classList.add("is-in");
+    const c = en.target.querySelector("[data-count]"); if (c) countUp(c);
+    io.unobserve(en.target);
   }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
-  document.querySelectorAll(".card, .tl, .reveal").forEach((el, i) => {
-    if (el.classList.contains("card")) el.style.transitionDelay = (i % 3) * 70 + "ms";
+  $$(".tl, .reveal").forEach((el, i) => {
+    if (el.classList.contains("prow")) el.style.transitionDelay = Math.min(i % 6, 5) * 50 + "ms";
     io.observe(el);
   });
 
-  /* ---- Menü ---- */
-  const nav = $("#nav");
-  const tlProgress = $("#tlProgress");
-  const onScroll = () => {
-    nav.classList.toggle("is-scrolled", scrollY > 30);
-    const r = tl.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
-    tlProgress.style.height = p * (r.height - 16) + "px";
-  };
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  $("#navBurger").addEventListener("click", () => nav.classList.toggle("is-open"));
-  $("#navLinks").addEventListener("click", (e) => { if (e.target.closest("a")) nav.classList.remove("is-open"); });
-  const sections = [...document.querySelectorAll("main section[id]")];
+  /* ---- Alt menü + HUD ---- */
+  const sections = $$("main section[data-nav]");
+  const dock = $("#dock");
+  dock.innerHTML = sections.map((s) => `<a href="#${s.id}" data-s="${s.id}">${esc(s.dataset.nav)}</a>`).join("");
   const navIo = new IntersectionObserver((es) => es.forEach((en) => {
-    if (en.isIntersecting) document.querySelectorAll("#navLinks a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === "#" + en.target.id));
+    if (!en.isIntersecting) return;
+    $$("a", dock).forEach((a) => a.classList.toggle("is-active", a.dataset.s === en.target.id));
+    $("#hudStatus").textContent = (en.target.dataset.nav || "").toLocaleUpperCase("tr") + " · AKTİF";
   }), { rootMargin: "-45% 0px -50% 0px" });
   sections.forEach((s) => navIo.observe(s));
 
-  $("#heroTourBtn").addEventListener("click", () => {
-    $("#atolye").scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => window.Showroom && window.Showroom.start(), 600);
-  });
+  const blocks = $$(".hud__blocks i"), mark = $("#hudRulerMark"), ruler = $("#hudRuler");
+  const onScroll = () => {
+    const k = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    mark.style.top = k * (ruler.clientHeight - 2) + "px";
+    blocks.forEach((b, i) => b.classList.toggle("on", i < Math.round(k * blocks.length) || i === 0));
+  };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
   /* ---- Proje detay penceresi ---- */
   const modal = $("#modal"), body = $("#modalBody");
   let current = null, modelViewerLoaded = false;
+  const placeholder = (t) => `<div class="placeholder mono">${esc(t)}</div>`;
 
   function openProject(id, push = true) {
     const p = projects.find((x) => x.id === id);
     if (!p) return;
     current = p;
+    preview.classList.remove("is-on");
     const prev = projects[(p.index - 1 + projects.length) % projects.length];
     const next = projects[(p.index + 1) % projects.length];
-    const heroVideo = p.videolar[0];
+    const ytEmbed = (y) => `<iframe src="https://www.youtube-nocookie.com/embed/${esc(y)}" title="YouTube videosu" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
 
     let hero;
-    const ytEmbed = (id) => `<iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="YouTube videosu" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
     if (p.kapakYT) hero = ytEmbed(p.youtube[0]);
     else if (p.kapak) hero = `<img src="${url(p.kapak)}" alt="${esc(p.baslik)}">`;
-    else if (heroVideo) hero = `<video src="${url(heroVideo)}" controls playsinline preload="metadata"></video>`;
-    else hero = placeholder(p.durum === "yakinda" ? "Görseller yakında eklenecek" : "Görsel yok");
+    else if (p.videolar[0]) hero = `<video src="${url(p.videolar[0])}" controls playsinline preload="metadata"></video>`;
+    else hero = placeholder(p.durum === "yakinda" ? "Görseller yakında" : "Görsel yok");
 
     const restImages = p.gorseller.filter((g) => g !== p.kapak);
-    const allImages = p.gorseller;
     const videos = p.kapak ? p.videolar : p.videolar.slice(1);
     const ytList = p.kapakYT ? p.youtube.slice(1) : p.youtube;
     const videoCount = videos.length + ytList.length;
 
     body.innerHTML = `
       <header class="pd__head">
-        <div class="badges">
-          <span class="badge badge--${esc(p.durum)}">${esc(DURUM[p.durum] || "")}</span>
-          ${p.kategori ? `<span class="badge badge--plain">${esc(p.kategori)}</span>` : ""}
-          ${p.yil ? `<span class="badge badge--plain">${esc(p.yil)}</span>` : ""}
+        <div class="row mono">
+          <span>${pad(p.index + 1)} / ${pad(projects.length)}</span>
+          <span class="status status--${esc(p.durum)}">${esc(DURUM[p.durum] || "")}</span>
+          ${p.kategori ? `<span>${esc(p.kategori)}</span>` : ""}
+          ${p.yil ? `<span>${esc(p.yil)}</span>` : ""}
         </div>
-        <h2 id="modalTitle">${esc(p.baslik)}</h2>
+        <h2 id="modalTitle" class="chrome">${esc(p.baslik)}</h2>
       </header>
       <div class="pd__hero" ${p.kapak && !p.kapakYT ? 'data-lb="0" style="cursor:zoom-in"' : ""}>${hero}</div>
       <div class="pd__layout">
         <div class="pd__text">${(p.aciklama.length ? p.aciklama : [p.ozet]).map((t) => `<p${/^\[DÜZENLE/.test(t) ? ' class="todo"' : ""}>${esc(t)}</p>`).join("")}</div>
         <aside class="pd__side">
-          ${(p.ozellikler || []).length ? `<div><h4 class="mono">Teknik özellikler</h4><dl class="specs">${p.ozellikler.map((o) => `<div><dt>${esc(o.ad)}</dt><dd>${esc(o.deger)}</dd></div>`).join("")}</dl></div>` : ""}
+          ${p.ozellikler.length ? `<div><h4 class="mono">Teknik özellikler</h4><dl class="specs">${p.ozellikler.map((o) => `<div><dt>${esc(o.ad)}</dt><dd>${esc(o.deger)}</dd></div>`).join("")}</dl></div>` : ""}
           ${p.linkler.length ? `<div><h4 class="mono">Bağlantılar</h4><div class="pd__links">${p.linkler.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.ad)}<span>↗</span></a>`).join("")}</div></div>` : ""}
-          ${(p.teknolojiler || []).length ? `<div><h4 class="mono">Araçlar</h4><div class="tags">${p.teknolojiler.map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>` : ""}
+          ${p.teknolojiler.length ? `<div><h4 class="mono">Araçlar</h4><div class="tags">${p.teknolojiler.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div></div>` : ""}
         </aside>
       </div>
-      ${p.modeller.length ? `<section class="pd__section"><h3>3D model <span class="mono">sürükle · döndür · yakınlaştır</span></h3>
+      ${p.modeller.length ? `<section class="pd__section"><h3>3D model <span class="mono">sürükle · döndür</span></h3>
         <div class="model-box"><model-viewer src="${url(p.modeller[0])}" camera-controls auto-rotate shadow-intensity="1" exposure="1.1" environment-image="neutral" alt="${esc(p.baslik)} 3D modeli"></model-viewer></div></section>` : ""}
       ${videoCount ? `<section class="pd__section"><h3>Videolar <span class="mono">${videoCount}</span></h3>
         <div class="videos">${ytList.map((y) => `<div class="yt">${ytEmbed(y)}</div>`).join("")}${videos.map((v) => `<video src="${url(v)}" controls playsinline preload="metadata"></video>`).join("")}</div></section>` : ""}
       ${restImages.length ? `<section class="pd__section"><h3>Galeri <span class="mono">${restImages.length}</span></h3>
-        <div class="gallery">${restImages.map((g) => `<button data-lb="${allImages.indexOf(g)}"><img src="${url(g)}" alt="" loading="lazy"></button>`).join("")}</div></section>` : ""}
+        <div class="gallery">${restImages.map((g) => `<button data-lb="${p.gorseller.indexOf(g)}"><img src="${url(g)}" alt="" loading="lazy"></button>`).join("")}</div></section>` : ""}
       ${!p.kapak && !p.videolar.length && !p.youtube.length ? `<section class="pd__section"><div class="pd__empty">Bu projenin görsel ve videoları yakında eklenecek.</div></section>` : ""}
       ${projects.length > 1 ? `<nav class="pd__nav">
         <button data-go="${esc(prev.id)}"><span class="mono">← Önceki</span><strong>${esc(prev.baslik)}</strong></button>
@@ -251,7 +265,7 @@
     document.body.classList.add("no-scroll");
     $(".modal__panel").scrollTop = 0;
     if (push) history.pushState({ p: p.id }, "", "#proje/" + encodeURIComponent(p.id));
-    setTimeout(() => $(".modal__close").focus(), 50);
+    setTimeout(() => $(".modal__close").focus({ preventScroll: true }), 50);
   }
 
   function closeProject(push = true) {
@@ -260,6 +274,7 @@
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("no-scroll");
     body.querySelectorAll("video").forEach((v) => v.pause());
+    body.querySelectorAll("iframe").forEach((f) => f.remove());
     current = null;
     if (push) history.pushState({}, "", location.pathname + location.search);
   }
@@ -267,7 +282,7 @@
   modal.addEventListener("click", (e) => {
     if (e.target.closest("[data-close]")) return closeProject();
     const go = e.target.closest("[data-go]"); if (go) return openProject(go.dataset.go);
-    const lb = e.target.closest("[data-lb]"); if (lb && current) openLightbox(current.gorseller, +lb.dataset.lb);
+    const lbBtn = e.target.closest("[data-lb]"); if (lbBtn && current) openLightbox(current.gorseller, +lbBtn.dataset.lb);
   });
 
   function fromHash() {
@@ -280,7 +295,7 @@
   /* ---- Görsel büyütme ---- */
   const lb = $("#lightbox"), lbStage = $("#lightboxStage"), lbCount = $("#lightboxCount");
   let lbList = [], lbI = 0;
-  function openLightbox(list, i) { lbList = list; lbI = i; showLb(); lb.classList.add("is-open"); }
+  function openLightbox(l, i) { lbList = l; lbI = i; showLb(); lb.classList.add("is-open"); }
   function showLb() {
     lbStage.innerHTML = `<img src="${url(lbList[lbI])}" alt="">`;
     lbCount.textContent = `${lbI + 1} / ${lbList.length}`;
@@ -292,7 +307,6 @@
     if (e.target.closest(".lightbox__nav--next")) return lbStep(1);
     if (!e.target.closest("img")) lb.classList.remove("is-open");
   });
-
   addEventListener("keydown", (e) => {
     if (lb.classList.contains("is-open")) {
       if (e.key === "Escape") lb.classList.remove("is-open");
@@ -300,6 +314,28 @@
       if (e.key === "ArrowRight") lbStep(1);
     } else if (modal.classList.contains("is-open") && e.key === "Escape") closeProject();
   });
+
+  /* ---- Yükleme ekranı (globe.js ilerlemeyi bildirir) ---- */
+  const loader = $("#loader"), pctEl = $("#loaderPct"), bar = $("#loaderBar");
+  document.body.classList.add("is-loading");
+  let shown = 0, target = 0, finished = false;
+  const tick = () => {
+    shown += (target - shown) * 0.12;
+    if (target >= 100 && shown > 99.4) shown = 100;
+    pctEl.textContent = String(Math.round(shown)).padStart(3, "0");
+    bar.style.width = shown + "%";
+    if (shown >= 100) {
+      loader.classList.add("is-done"); document.body.classList.remove("is-loading");
+      return;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  window.Loader = {
+    progress(k) { if (!finished) target = Math.max(target, Math.min(99, k * 100)); },
+    done() { finished = true; target = 100; },
+  };
+  setTimeout(() => window.Loader.done(), 9000); // en kötü durumda 9 sn sonra aç
 
   window.openProject = openProject;
 })();
