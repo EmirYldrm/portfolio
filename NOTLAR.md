@@ -21,5 +21,7 @@
 ## Fikirler
 - Akil Endüstri logosu / kurumsal bölüm.
 - İngilizce dil seçeneği.
-- Projelerin `.glb` 3D modelleri eklenirse hem detay sayfasında hem 3D atölyede gösterilir.
+- Projelerin `.glb` 3D modelleri eklenirse detay sayfasında gösterilir.
+- Dünya dokularını (~2 MB) sitenin içine indirip internetsiz de çalışır hale getirmek.
+- Yörüngede istersen yalnızca öne çıkan projeleri göstermek (17 kart kalabalık gelirse).
 - Yayına alma: GitHub Pages / Netlify (toplam ~100 MB, sorun değil).

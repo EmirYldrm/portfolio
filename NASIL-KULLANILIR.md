@@ -2,7 +2,8 @@
 
 ## Siteyi açmak
 `baslat.bat` dosyasına çift tıkla → tarayıcıda http://localhost:8080 açılır.
-(3D atölye ve görseller için siteyi doğrudan `index.html` ile değil, bu şekilde açmak gerekir.)
+(Dünya sahnesi ve görseller için siteyi doğrudan `index.html` ile değil, bu şekilde açmak gerekir.
+Dünya dokuları ve 3D kütüphanesi internetten yüklendiği için internet bağlantısı gerekir.)
 
 ## Klasör yapısı
 ```
@@ -12,7 +13,7 @@ portolio/
 ├─ data/medya.js           ← otomatik üretilir, elle düzenleme
 ├─ projeler/<proje-adı>/   ← her projenin görsel / video / 3D modeli
 ├─ css/style.css           ← renkler ve görünüm (en üstteki :root kısmı)
-├─ js/                     ← site kodu
+├─ js/                     ← site kodu (globe.js: Dünya ve yörünge kartları)
 ├─ baslat.bat              ← siteyi açar
 └─ medya-guncelle.bat      ← projeler klasörünü tarar
 ```
@@ -21,7 +22,8 @@ portolio/
 1. `projeler/` içine yeni klasör aç, örn. `projeler/hidrolik-pres`
    - Görselleri ve videoları içine at.
    - Kapak olmasını istediğin görselin adını **kapak.jpg** yap (yoksa ilk görsel kapak olur).
-   - Varsa 3D modeli **.glb** olarak koy → hem detay sayfasında döndürülebilir model hem 3D atölyede kaide üzerinde görünür.
+   - Varsa 3D modeli **.glb** olarak koy → detay sayfasında döndürülebilir model olarak görünür.
+   - Kapak görseli, giriş sahnesinde Dünya'nın etrafında dönen kartta da kullanılır.
 2. `data/site-data.js` içindeki `projeler` listesine şablonu kopyala, `klasor: "hidrolik-pres"` yaz.
 3. `medya-guncelle.bat`'a çift tıkla (veya `baslat.bat` zaten bunu otomatik yapar).
 
@@ -48,8 +50,14 @@ Sitede sarı kesik çizgili kutu olarak görünürler. Dosyada "DÜZENLE" diye a
 - Video formatı: **.mp4 (H.264)** her tarayıcıda çalışır. Telefon .mov videolarını mp4'e çevirmek iyi olur.
 - Görselleri 2000 px genişliği geçmeyecek şekilde küçültmek siteyi hızlandırır.
 - Öne çıkan (geniş kart) projeler için `oneCikan: true`.
-- Proje sırası = listedeki sıra (3D atölyedeki sıra da aynı).
+- Proje sırası = listedeki sıra (yörüngedeki kartların sırası da aynı).
+- Giriş başlığını değiştirmek için `profil` içine `girisBasligi: ["Satır 1", "Satır 2", "Satır 3"],` ekle.
 - Her projenin kendi linki vardır: `.../#proje/klasor-adi` (paylaşılabilir).
 
 ## Yayınlamak
 Klasörün tamamını GitHub Pages, Netlify veya Vercel'e yükleyebilirsin — derleme gerekmez.
+
+## Sürümler (git)
+- `main` dalı: şu anki tasarım (Dünya + yörünge kartları).
+- `ilk-surum` etiketi: ilk tasarım (dişliler + 3D atölye). Bakmak için:
+  `git switch --detach ilk-surum` — geri dönmek için: `git switch main`
