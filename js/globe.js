@@ -28,8 +28,10 @@
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 500);
-    camera.position.set(0, 3.2, 25);
-    camera.lookAt(0, 0.4, 0);
+    let camZ = 21, camY = 1.9;
+    const LOOK_Y = -0.9;                 // bakış noktası (düşürünce sahne ekranda yukarı çıkar)          // kamera uzaklığı ve yüksekliği
+    camera.position.set(0, camY, camZ);
+    camera.lookAt(0, LOOK_Y, 0);
 
     /* ---------- Yükleme takibi ---------- */
     const manager = new THREE.LoadingManager();
@@ -270,8 +272,9 @@
       camera.aspect = w / h;
       wide = w > 900;
       camera.fov = w < 640 ? 58 : w < 900 ? 46 : 36;
+      camZ = w < 640 ? 25 : w < 900 ? 23 : 21;
       // geniş ekranda dünyayı biraz sağa al, sol tarafta yazıya yer kalsın
-      if (wide) camera.setViewOffset(w, h, -w * 0.15, -h * 0.03, w, h); else camera.clearViewOffset();
+      if (wide) camera.setViewOffset(w, h, -w * 0.17, 0, w, h); else camera.clearViewOffset();
       camera.updateProjectionMatrix();
     }
     new ResizeObserver(resize).observe(hero);
@@ -311,11 +314,11 @@
         c.frame.material.opacity = 0.22 + c.hover * 0.6;
       });
 
-      const cx = mx * 1.6, cy = 3.2 - my * 1.2;
+      const cx = mx * 1.4, cy = camY - my * 1.0;
       camera.position.x += (cx - camera.position.x) * 0.04;
       camera.position.y += (cy - camera.position.y) * 0.04;
-      camera.position.z = 25 - (1 - ei) * -8;
-      camera.lookAt(0, 0.4, 0);
+      camera.position.z = camZ + (1 - ei) * 8;
+      camera.lookAt(0, LOOK_Y, 0);
       renderer.render(scene, camera);
     });
 

@@ -9,23 +9,26 @@ window.SITE = {
   /* ---------------- KİŞİSEL BİLGİLER ---------------- */
   profil: {
     ad: "Emir Yıldırım",
-    unvan: "Bilgisayar Mühendisi · Yazılım · Robotik & Otomasyon",
+    unvan: "Bilgisayar Mühendisi | Robotik, Endüstriyel Otomasyon & Gömülü Sistemler",
+    // Giriş ekranı: üstteki küçük etiket, büyük başlık (her öğe bir satır) ve hemen altındaki alt başlık
+    girisEtiketi: "Akil Endüstri · Kurucu Ortak",
+    girisBasligi: ["Bilgisayar", "mühendisi"],
+    girisAltBaslik: ["Robotik,", "Endüstriyel Otomasyon &", "Gömülü Sistemler"],
     kisaTanitim:
-      "Endüstriyel makinelerin elektroniğini ve yazılımını geliştiriyorum. Ses ile kontrol edilen protez koldan kaynak robotlarına kadar, fikirleri çalışan sistemlere dönüştürüyorum.",
+      "Endüstriyel makinelerin yazılım, PLC, otomasyon ve elektrik panosu tarafını tasarlıyor, montajını ve devreye alınmasını yapıyorum.",
     hakkimda: [
-      "Konya Teknik Üniversitesi Bilgisayar Mühendisliği 2026 mezunuyum. 2023'ten beri kurucu ortağı olduğum Akil Endüstri'de yazılım bölümünü yönetiyor, makinelerimizin elektronik ve yazılım tarafını geliştiriyorum.",
+      "Konya Teknik Üniversitesi Bilgisayar Mühendisliği mezunuyum. 2023'ten beri kurucu ortağı olduğum Akil Endüstri'de yazılım bölümünü yönetiyor, makinelerimizin elektronik ve yazılım tarafını geliştiriyorum.",
       "Lisedeyken ses ile kontrol edilen bir protez kol geliştirdik ve 15 Temmuz Gazisi Üzeyir Civan'a teslim ettik. Bugün TÜBİTAK 1507 kapsamında adaptif dikiş takibi yapan, kapalı çevrim kontrollü bir kaynak robotu üzerinde çalışıyorum.",
       "Mühendisliğin dışında okçuluk, tambur ve astronomi ile ilgileniyorum."
     ],
-    konum: "Konya, Türkiye",
     eposta: "yildirimemir149@gmail.com",
     telefon: "507 329 34 69",                // Sitede görünsün istersen: "+90 5xx xxx xx xx"
     cvDosyasi: "",              // örn: "cv.pdf" — klasöre koyup adını yaz, "CV'yi indir" butonu çıkar
     linkler: [
+      { ad: "LinkedIn", url: "https://www.linkedin.com/in/emir-y%C4%B1ld%C4%B1r%C4%B1m-b8a92a248" },
+      { ad: "GitHub",   url: "https://github.com/EmirYldrm" },
       { ad: "Akil Endüstri", url: "https://www.akilendustri.com/" },
       { ad: "HackerRank Sertifikası", url: "https://www.hackerrank.com/certificates/cb48d1fcbb65" }
-      // { ad: "LinkedIn", url: "https://www.linkedin.com/in/..." },
-      // { ad: "GitHub",   url: "https://github.com/..." },
     ]
   },
 
@@ -43,7 +46,7 @@ window.SITE = {
     {
       tarih: "Tem 2026 — Ağu 2026",
       baslik: "Stajyer — Robot Sistemleri Ar-Ge",
-      kurum: "Zenopix Smart Solutions, Konya",
+      kurum: "Zenopix Smart Solutions",
       tur: "is",
       aciklama: "Robot Sistemleri Ar-Ge biriminde stajımı gerçekleştirdim."
     },
@@ -57,7 +60,7 @@ window.SITE = {
     {
       tarih: "Mar 2023 — Devam",
       baslik: "Kurucu Ortak — Yazılım Bölümü Sorumlusu",
-      kurum: "Akil Endüstri, Konya",
+      kurum: "Akil Endüstri",
       tur: "is",
       aciklama: "Yazılım geliştirme ve yönetim konularında liderlik ediyorum. Şirketin teknolojik stratejilerini belirleyerek yazılım projelerini planlıyor ve ekibin başarılı şekilde uygulamasını sağlıyorum.",
       link: "https://www.akilendustri.com/"
@@ -86,7 +89,7 @@ window.SITE = {
     {
       tarih: "2015 — 2020",
       baslik: "Lise",
-      kurum: "Tahir Büyükkörükçü AİHL, Konya",
+      kurum: "Tahir Büyükkörükçü AİHL",
       tur: "egitim",
       aciklama: "Ses ile kontrol edilen protez kol projesinde elektronik devre tasarımı ve yazılımı üstlendim; kol 15 Temmuz Gazisi Üzeyir Civan'a teslim edildi. Lise öğrencilerine programlamaya giriş eğitimi verdim (eğitmen)."
     }
@@ -158,8 +161,7 @@ window.SITE = {
       durum: "devam",
       ozet: "Aynı gantri üzerinde hem kaynak hem taşlama yapabilen 6 eksenli robot sistemi.",
       aciklama: [
-        "Kaynak torcu ve taşlama ünitesini aynı gantri yapısında birleştiren 6 eksenli robot. Paslanmaz hazne / tank gibi parçaların köşe kaynaklarını yaptıktan sonra kaynak dikişlerini taşlayarak yüzeyi bitiriyor.",
-        "[DÜZENLE: Bu makine TÜBİTAK 1507 kapsamındaki adaptif dikiş takipli kaynak robotu mu? Öyleyse iki kartı birleştirelim. Görevin ve teknik detaylar.]"
+        "Kaynak torcu ve taşlama ünitesini aynı gantri yapısında birleştiren 6 eksenli robot. Paslanmaz hazne / tank gibi parçaların köşe kaynaklarını yaptıktan sonra kaynak dikişlerini taşlayarak yüzeyi bitiriyor."
       ],
       teknolojiler: ["Robotik", "Gantri sistemi", "Kaynak", "Taşlama"],
       ozellikler: [
@@ -238,8 +240,7 @@ window.SITE = {
       ozet: "Büyük çalışma uzaylı kaynak işlemleri için dikişi takip eden, kapalı çevrim kontrollü kaynak robotu.",
       aciklama: [
         "TÜBİTAK 1507 kapsamında Akil Endüstri bünyesinde yürüttüğümüz proje: büyük çalışma uzaylı kaynak işlemleri için adaptif dikiş takibi yapan ve kapalı çevrim kontrolle çalışan bir kaynak robotunun tasarımı ve prototip imalatı.",
-        "Projede elektronik ve yazılım sorumlusu olarak görev alıyorum.",
-        "[DÜZENLE: Bu proje '6 Eksen Kaynak ve Taşlama Robotu' ya da '5 Eksen Kaynak Robotu' ile aynıysa söyle, kartları birleştirelim.]"
+        "Projede elektronik ve yazılım sorumlusu olarak görev alıyorum."
       ],
       teknolojiler: ["Robotik", "Kapalı çevrim kontrol", "Elektronik", "Gömülü yazılım"],
       ozellikler: [
