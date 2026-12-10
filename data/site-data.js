@@ -13,7 +13,7 @@ window.SITE = {
     // Giriş ekranı: üstteki küçük etiket, büyük başlık (her öğe bir satır) ve hemen altındaki alt başlık
     girisEtiketi: "Akil Endüstri · Kurucu Ortak",
     girisBasligi: ["Bilgisayar", "mühendisi"],
-    girisAltBaslik: "Robotik, Endüstriyel Otomasyon & Gömülü Sistemler",
+    girisAltBaslik: ["Robotik,", "Endüstriyel Otomasyon &", "Gömülü Sistemler"],
     kisaTanitim:
       "Endüstriyel makinelerin yazılım, PLC, otomasyon ve elektrik panosu tarafını tasarlıyor, montajını ve devreye alınmasını yapıyorum.",
     hakkimda: [
