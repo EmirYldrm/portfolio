@@ -9,11 +9,13 @@ window.SITE = {
   /* ---------------- KİŞİSEL BİLGİLER ---------------- */
   profil: {
     ad: "Emir Yıldırım",
-    unvan: "Bilgisayar Mühendisi · Yazılım · Robotik & Otomasyon",
+    unvan: "Bilgisayar Mühendisliği Öğrencisi · Konya Teknik Üniversitesi",
+    // Giriş ekranındaki büyük başlık (her öğe bir satır)
+    girisBasligi: ["Bilgisayar", "mühendisliği,", "sahada."],
     kisaTanitim:
-      "Endüstriyel makinelerin elektroniğini ve yazılımını geliştiriyorum. Ses ile kontrol edilen protez koldan kaynak robotlarına kadar, fikirleri çalışan sistemlere dönüştürüyorum.",
+      "Bilgisayar mühendisliği öğrencisiyim. Endüstriyel makinelerin yazılım, PLC, otomasyon ve elektrik panosu tarafını tasarlıyor, montajını ve devreye alınmasını yapıyorum.",
     hakkimda: [
-      "Konya Teknik Üniversitesi Bilgisayar Mühendisliği 2026 mezunuyum. 2023'ten beri kurucu ortağı olduğum Akil Endüstri'de yazılım bölümünü yönetiyor, makinelerimizin elektronik ve yazılım tarafını geliştiriyorum.",
+      "Konya Teknik Üniversitesi'nde Bilgisayar Mühendisliği öğrencisiyim. 2023'ten beri kurucu ortağı olduğum Akil Endüstri'de yazılım bölümünü yönetiyor, makinelerimizin elektronik ve yazılım tarafını geliştiriyorum.",
       "Lisedeyken ses ile kontrol edilen bir protez kol geliştirdik ve 15 Temmuz Gazisi Üzeyir Civan'a teslim ettik. Bugün TÜBİTAK 1507 kapsamında adaptif dikiş takibi yapan, kapalı çevrim kontrollü bir kaynak robotu üzerinde çalışıyorum.",
       "Mühendisliğin dışında okçuluk, tambur ve astronomi ile ilgileniyorum."
     ],
@@ -22,10 +24,10 @@ window.SITE = {
     telefon: "507 329 34 69",                // Sitede görünsün istersen: "+90 5xx xxx xx xx"
     cvDosyasi: "",              // örn: "cv.pdf" — klasöre koyup adını yaz, "CV'yi indir" butonu çıkar
     linkler: [
+      { ad: "LinkedIn", url: "https://www.linkedin.com/in/emir-y%C4%B1ld%C4%B1r%C4%B1m-b8a92a248" },
+      { ad: "GitHub",   url: "https://github.com/EmirYldrm" },
       { ad: "Akil Endüstri", url: "https://www.akilendustri.com/" },
       { ad: "HackerRank Sertifikası", url: "https://www.hackerrank.com/certificates/cb48d1fcbb65" }
-      // { ad: "LinkedIn", url: "https://www.linkedin.com/in/..." },
-      // { ad: "GitHub",   url: "https://github.com/..." },
     ]
   },
 
@@ -70,8 +72,8 @@ window.SITE = {
       aciklama: "Yazılım Mimarisi biriminde stajımı gerçekleştirdim."
     },
     {
-      tarih: "2020 — 2026",
-      baslik: "Bilgisayar Mühendisliği — Mezun",
+      tarih: "2020 — Devam",
+      baslik: "Bilgisayar Mühendisliği — Öğrenci",
       kurum: "Konya Teknik Üniversitesi",
       tur: "egitim",
       aciklama: "Genel ortalama 3,23 / 4,00. Yüksek Onur Belgesi (2020–2021 Güz), Onur Belgesi (2020–2021 Bahar, 2021–2022 Güz)."
